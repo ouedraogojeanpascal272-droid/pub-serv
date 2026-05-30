@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Modifier{% else %}Publier{% endif %} un service – FreelancePro{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4">{% if editing %}Modifier le service{% else %}Publier un nouveau service{% endif %}</h2>
+        <form method="POST" enctype="multipart/form-data" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.titre.label(class="form-label") }}
+                {{ form.titre(class="form-control") }}
+                {% for error in form.titre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.categorie.label(class="form-label") }}
+                {{ form.categorie(class="form-select") }}
+                {% for error in form.categorie.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(class="form-control", rows="6") }}
+                {% for error in form.description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.prix.label(class="form-label") }}
+                {{ form.prix(class="form-control", placeholder="Ex: 100.00") }}
+                {% for error in form.prix.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.image.label(class="form-label") }}
+                {{ form.image(class="form-control") }}
+                {% if editing and service.image %}
+                    <small class="text-muted">Image actuelle : {{ service.image }}</small>
+                {% endif %}
+                {% for error in form.image.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <hr>
+            <div class="form-check mb-3">
+                {{ form.contact_whatsapp(class="form-check-input") }}
+                {{ form.contact_whatsapp.label(class="form-check-label") }}
+            </div>
+            <div class="mb-3" id="whatsapp-field" style="display: {{ 'block' if form.contact_whatsapp.data else 'none' }};">
+                {{ form.whatsapp_number.label(class="form-label") }}
+                {{ form.whatsapp_number(class="form-control", placeholder="Ex: +33612345678") }}
+                {% for error in form.whatsapp_number.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">{% if editing %}Enregistrer les modifications{% else %}Publier{% endif %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    const checkbox = document.getElementById('contact_whatsapp');
+    const field = document.getElementById('whatsapp-field');
+    function toggleWhatsappField() {
+        field.style.display = checkbox.checked ? 'block' : 'none';
+    }
+    if (checkbox) {
+        checkbox.addEventListener('change', toggleWhatsappField);
+        toggleWhatsappField();
+    }
+</script>
+{% endblock %}

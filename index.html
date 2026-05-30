@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Accueil – FreelancePro{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5">Découvrez les talents freelance</h1>
+        <p class="lead">Trouvez le service qu’il vous faut.</p>
+    </div>
+</div>
+
+<form method="GET" action="{{ url_for('index') }}" class="row g-3 mb-4">
+    <div class="col-md-6">
+        <input type="text" name="q" class="form-control" placeholder="Rechercher un service..." value="{{ q }}">
+    </div>
+    <div class="col-md-4">
+        <select name="categorie" class="form-select">
+            <option value="">Toutes les catégories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if cat_id == cat.id %}selected{% endif %}>{{ cat.nom }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+    </div>
+</form>
+
+{% if services.items %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for service in services.items %}
+    <div class="col">
+        <div class="card h-100 shadow-sm service-card">
+            {% if service.image %}
+            <img src="{{ url_for('static', filename='uploads/' + service.image) }}" class="card-img-top" alt="{{ service.titre }}" style="height:200px; object-fit:cover;">
+            {% else %}
+            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height:200px;">
+                <span class="text-white fs-4">Pas d'image</span>
+            </div>
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ service.titre }}</h5>
+                <span class="badge bg-info mb-2">{{ service.categorie.nom }}</span>
+                <p class="card-text flex-grow-1">{{ service.description[:120] }}...</p>
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                    <span class="fw-bold text-primary">{{ "%.2f"|format(service.prix) }} €</span>
+                    <a href="{{ url_for('service_detail', service_id=service.id) }}" class="btn btn-outline-primary btn-sm">Voir le service</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<nav aria-label="Pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if services.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('index', page=services.prev_num, q=q, categorie=cat_id) }}">Précédent</a>
+        </li>
+        {% endif %}
+        {% for page_num in services.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == services.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('index', page=page_num, q=q, categorie=cat_id) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+        {% if services.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('index', page=services.next_num, q=q, categorie=cat_id) }}">Suivant</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% else %}
+<div class="alert alert-info">Aucun service trouvé.</div>
+{% endif %}
+{% endblock %}

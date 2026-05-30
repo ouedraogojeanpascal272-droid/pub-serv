@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Service publié !{% endblock %}
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="display-4 text-success">Félicitations !</h1>
+    <p class="lead">Votre service <strong>{{ service.titre }}</strong> a été publié avec succès.</p>
+    <p>Pour finaliser la mise en ligne, veuillez <strong>envoyer la notification WhatsApp</strong> au propriétaire du site en cliquant sur le bouton ci-dessous.</p>
+
+    <div class="alert alert-warning" id="popup-warning" style="display: none;">
+        ⚠️ Le pop-up WhatsApp a été bloqué par votre navigateur.<br>
+        Utilisez le bouton manuel ci-dessous pour envoyer la notification.
+    </div>
+
+    <a id="whatsapp-link" href="{{ whatsapp_url }}" class="btn btn-success btn-lg mt-3" target="_blank">
+        📱 Envoyer la notification WhatsApp
+    </a>
+
+    <p class="mt-3">
+        <a href="{{ url_for('service_detail', service_id=service.id) }}" class="btn btn-primary btn-lg">Voir mon service</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg">Retour au tableau de bord</a>
+    </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Tente d'ouvrir automatiquement le lien WhatsApp
+    var popupBlocked = false;
+    var newWindow = window.open("{{ whatsapp_url }}", "_blank");
+    if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
+        popupBlocked = true;
+    }
+
+    if (popupBlocked) {
+        document.getElementById('popup-warning').style.display = 'block';
+    }
+</script>
+{% endblock %}

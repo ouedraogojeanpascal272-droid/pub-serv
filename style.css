@@ -1,0 +1,49 @@
+:root {
+    --primary: #0d6efd;
+    --primary-hover: #0b5ed7;
+    --secondary: #6c757d;
+    --success: #198754;
+    --info: #0dcaf0;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --light-bg: #f8f9fa;
+}
+
+body {
+    background-color: var(--light-bg);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.service-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+}
+.card-img-top {
+    object-fit: cover;
+}
+
+.btn-lg {
+    padding: 0.75rem 1.5rem;
+}
+
+main {
+    min-height: 70vh;
+}
+
+.alert {
+    border-radius: 10px;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+}

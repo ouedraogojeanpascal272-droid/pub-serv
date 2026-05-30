@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Administration – FreelancePro{% endblock %}
+{% block content %}
+<h2 class="mb-4">Panneau d'administration</h2>
+
+<ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="services-tab" data-bs-toggle="tab" data-bs-target="#services" type="button" role="tab">Services ({{ services|length }})</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab">Utilisateurs ({{ users|length }})</button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="services" role="tabpanel">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Titre</th>
+                        <th>Auteur</th>
+                        <th>Catégorie</th>
+                        <th>Prix</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for service in services %}
+                    <tr>
+                        <td>{{ service.id }}</td>
+                        <td>{{ service.titre }}</td>
+                        <td>{{ service.auteur.nom }}</td>
+                        <td>{{ service.categorie.nom }}</td>
+                        <td>{{ "%.2f"|format(service.prix) }} €</td>
+                        <td>{{ service.date_publication.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <a href="{{ url_for('service_detail', service_id=service.id) }}" class="btn btn-sm btn-outline-info">Voir</a>
+                            <a href="{{ url_for('admin_resend_whatsapp', service_id=service.id) }}" class="btn btn-sm btn-outline-success">WhatsApp</a>
+                            <form action="{{ url_for('admin_delete_service', service_id=service.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Supprimer ce service ?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="tab-pane fade" id="users" role="tabpanel">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Admin</th>
+                        <th>Inscription</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.nom }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ 'Oui' if user.is_admin else 'Non' }}</td>
+                        <td>{{ user.date_inscription.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            {% if not user.is_admin %}
+                            <form action="{{ url_for('admin_delete_user', user_id=user.id) }}" method="POST" onsubmit="return confirm('Supprimer cet utilisateur et tous ses services ?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted">Admin</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
